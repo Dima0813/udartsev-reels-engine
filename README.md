@@ -1,4 +1,4 @@
-# UDARTSEV Reels Engine · 0.5.0
+# UDARTSEV Reels Engine · 0.6.0
 
 Create short vertical videos from scripted chat conversations. The renderer runs locally on a CPU, uses Python, Pillow and FFmpeg, and needs no API keys or subscription.
 
@@ -17,6 +17,15 @@ Create short vertical videos from scripted chat conversations. The renderer runs
 If the dependency download fails with a connection or SSL error, see [offline setup](docs/windows-offline.md). Do not disable certificate checks.
 
 We are looking for first-time testers. A short report of what worked or failed is valuable, even without a finished video. There is no requirement to star or fork the project.
+
+## 0.6: brief, glass dashboard, local speech and captions
+
+- **Video from a brief / Ролик по заданию:** enter the topic, problem, solution and CTA, then create an editable five-scene scenario. This is a deterministic Russian business template, not an LLM; review and adapt it before posting.
+- **Glass dashboard:** animated layered interface with parallax, perspective and live message cards, available in the scene timeline.
+- **Piper neural speech (optional):** on Windows with Python 3.12 x64, double-click `INSTALL_PIPER.cmd`. The first installation requires internet to install Piper from PyPI and download the official Russian `ru_RU-dmitri-medium` voice. It runs in its own virtual environment; the main editor works without it. Open `START_EDITOR.cmd`, choose Piper under Voiceover and click Speak and sync. Or check Add Piper voice when rendering in the brief panel. Windows SAPI and audio import still work.
+- **Captions:** turn on Show captions. Measured speech durations align the phrases; text groups within a phrase are approximate, not speech-recognition word timestamps. Imported voice is not automatically transcribed.
+- Piper is available separately under GPL-3.0; the engine's own source is MIT. See [Piper](https://github.com/OHF-Voice/piper1-gpl) and [Dmitri model](https://huggingface.co/rhasspy/piper-voices/tree/main/ru/ru_RU/dmitri/medium). No paid API is required. Internet is not needed after successful setup.
+- A real Piper voice and a full 1080×1920 CPU render were tested on Linux. Windows setup requires a local test; the core editor has Windows smoke tests.
 
 ## Local editor
 
@@ -72,7 +81,7 @@ Use Python 3.12, an installed Arial or DejaVu Sans font family and a supported i
 
 ## Edit demo.json
 
-- layout: optional `chat` (default for existing JSON), `phone`, `kinetic`, `flow`, `classic`, `mesh`, `character`, or `media`.
+- layout: optional `chat` (default for existing JSON), `phone`, `kinetic`, `flow`, `classic`, `mesh`, `character`, `glass`, or `media`.
 - scenes: optional ordered array of `{at, layout, style, transition}` (0 start, at least 0.5 s apart, max 24); transition is `cut`, `fade` or `slide`. Media scenes also need an `asset` ID from the local import folder. The built-in demo uses five scene types.
 - voice: optional array of `{asset, at}` for local, normalized audio clips. The editor can create this array using Windows speech synthesis or an imported recording.
 - style: optional color palette `tech` (default), `neon`, or `studio`. Old `style: classic` JSON is still supported; the legacy layout retains its original colors.
@@ -81,6 +90,8 @@ Use Python 3.12, an installed Arial or DejaVu Sans font family and a supported i
 - finish: start of the final card, at least one second after the last message. summary, result: headline lines. details: 1–3 short strings. cta: closing line.
 - duration: total seconds, at least two after finish, up to 90. Output: 1080×1920, 30 fps, H.264 + AAC. Existing target is replaced only after successful encoding.
 - Use short printable labels, no emoji or line breaks. Fonts vary by OS. Check text fit and read the full preview before posting.
+
+- caption_enabled: optional boolean. captions: optional ordered list of {start, end, text}; generated from speech clips by the voice engine.
 
 ## Feedback and development
 

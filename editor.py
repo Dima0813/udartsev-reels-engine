@@ -10,7 +10,8 @@ import webbrowser
 import shutil
 from urllib.parse import unquote
 from assets import import_asset, list_assets, MAX_UPLOAD
-from voice import windows_voice
+from voice import windows_voice, piper_voice
+from brief import compile_brief
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from layout import check
@@ -134,7 +135,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         if self.headers.get_content_type() != 'application/json':
             self.reply({'error':'Only JSON requests are accepted.'}, 403);return
-        if self.path not in ('/api/preview','/api/render','/api/voice'):
+        if self.path not in ('/api/preview','/api/render','/api/voice','/api/brief'):
             self.reply({'error':'Not found.'}, 404);return
         try:
             length = int(self.headers.get('Content-Length', '0'))
@@ -142,10 +143,14 @@ class Handler(BaseHTTPRequestHandler):
                 self.reply({'error':'Scenario is too large or empty.'}, 413)
                 return
             data = json.loads(self.rfile.read(length))
+            if self.path=='/api/brief':
+                self.reply(compile_brief(data['text']));return
             spec = data['spec']
             check(spec)
             if self.path == '/api/voice':
-                self.reply(windows_voice(spec,self.server.assets));return
+                provider=data.get('provider','windows')
+                if provider not in ('piper','windows'):raise ValueError('Unknown voice provider')
+                self.reply((piper_voice if provider=='piper' else windows_voice)(spec,self.server.assets));return
             if self.path == '/api/preview':
                 at = data.get('at', 0)
                 if type(at) not in (int,float) or not math.isfinite(at) or not 0 <= at <= spec['duration']:

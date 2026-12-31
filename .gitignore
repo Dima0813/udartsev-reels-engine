@@ -9,3 +9,8 @@ wheels/
 !docs/demo.mp4
 
 assets/
+
+.voicevenv/
+voices/
+voice-wheels/
+demo-voice.json

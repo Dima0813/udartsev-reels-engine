@@ -1,7 +1,7 @@
 """Chat layout adapted from the studio: measure words, size bubbles, scroll."""
 import math, re
 
-LAYOUTS=('chat', 'classic', 'phone', 'kinetic', 'flow', 'mesh', 'character', 'media')
+LAYOUTS=('chat', 'classic', 'phone', 'kinetic', 'flow', 'mesh', 'character', 'media', 'glass')
 STYLES=('tech', 'neon', 'studio', 'classic')
 ASSET_ID=re.compile(r'^[0-9a-f]{32}$')
 
@@ -65,6 +65,14 @@ def check(s):
         if sc['layout']=='media':asset_id(sc.get('asset'))
         prev=at
     if not scenes and s.get('layout')=='media':asset_id(s.get('asset'))
+    if type(s.get('caption_enabled',False)) is not bool:raise ValueError('Invalid captions option')
+    caps=s.get('captions',[])
+    if not isinstance(caps,list) or len(caps)>1000:raise ValueError('Invalid captions')
+    prev=-1
+    for cue in caps:
+        a,b=time(cue['start']),time(cue['end']);label(cue['text'])
+        if a<prev or b<=a or b>s['duration']+.001:raise ValueError('Caption timing outside timeline')
+        prev=b
     voice=s.get('voice',[])
     if not isinstance(voice,list) or len(voice)>181:raise ValueError('Invalid voice segments')
     for clip in voice:

@@ -107,6 +107,9 @@ def build_classic(s):
 
 
 def build_single(s, asset_root=None):
+    if s.get('layout')=='glass':
+        from premium import build_glass
+        return build_glass(s)
     if s.get('layout') in ('mesh', 'character', 'media'):
         from extra_scenes import build_extra
         return build_extra(s, asset_root)
@@ -122,5 +125,9 @@ def build_single(s, asset_root=None):
 def build(s, asset_root=None):
     if s.get('scenes'):
         from timeline import build_timeline
-        return build_timeline(s,asset_root,build_single)
-    return build_single(s,asset_root)
+        frame=build_timeline(s,asset_root,build_single)
+    else:frame=build_single(s,asset_root)
+    if s.get('caption_enabled'):
+        from captions import overlay
+        return overlay(frame,s)
+    return frame
