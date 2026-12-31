@@ -26,7 +26,7 @@ We are looking for first-time testers. A short report of what worked or failed i
 - The editor server listens on localhost only. No account, external API or internet connection is needed after dependencies have been installed. Save both the scenario and video before closing the editor: its render files are temporary.
 - The command-line renderer is still available via `START.cmd` or `render.py`.
 
-The editor HTTP API and full MP4 render/download were tested on Linux; the Windows browser workflow is awaiting a hands-on test.
+The editor HTTP API and full MP4 render/download passed on Linux. On 2026-12-31, the maintainer also tested the offline launcher and editor in a browser on a Windows HONOR laptop: the preview opened, an MP4 was rendered and downloaded, and the returned file passed decoding and verification (444 frames, 1080 × 1920, 30 fps, 14.8 seconds, H.264 + AAC, notification cues present).
 
 ## Verified demo (0.1.1)
 
