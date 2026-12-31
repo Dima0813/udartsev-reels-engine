@@ -5,3 +5,5 @@ __pycache__/
 .env
 CHECK.txt
 
+wheels/
+!docs/demo.mp4
