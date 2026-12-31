@@ -19,6 +19,8 @@ def wrap(text, font, limit):
     return lines + [line]
 
 def check(s):
+    if s.get('language', 'ru') not in ('ru', 'en'):
+        raise ValueError('Section language must be ru or en')
     def time(t):
         if type(t) not in (int, float) or not math.isfinite(t) or not 0 <= t <= 90:
             raise ValueError('Times must be within 0..90 seconds')

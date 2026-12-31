@@ -1,4 +1,4 @@
-# UDARTSEV Reels Engine · 0.1.1
+# UDARTSEV Reels Engine · 0.2.0
 
 Create short vertical videos from scripted chat conversations. The renderer runs locally on a CPU, uses Python, Pillow and FFmpeg, and needs no API keys or subscription.
 
@@ -10,15 +10,25 @@ Create short vertical videos from scripted chat conversations. The renderer runs
 
 1. Install [Python 3.12 x64](https://www.python.org/downloads/windows/) if needed.
 2. Download the source ZIP using the link above and extract all files to a writable folder.
-3. Double-click `CHECK_WINDOWS.cmd`. Wait for PASS and the demo MP4 to open. Edit `demo.json` in a text editor, then double-click `START.cmd` to make your own video.
+3. Double-click `START_EDITOR.cmd`. The local editor opens in your browser. Edit the demo, preview the chat and final card, click **Render MP4**, then **Download MP4**. Keep the command window open until the download finishes.
 
-**По-русски:** установите Python 3.12, скачайте ZIP и распакуйте. Запустите CHECK_WINDOWS.cmd двойным щелчком. После PASS измените demo.json (Блокнот, UTF-8) и запустите START.cmd.
+**По-русски:** установите Python 3.12, скачайте ZIP и распакуйте в отдельную папку. Дважды нажмите `START_EDITOR.cmd`. В браузере откроется редактор. Измените заголовок, реплики и финал. Нажмите «Собрать MP4», затем «Скачать MP4». Не закрывайте окно запуска до сохранения файла.
 
 If the dependency download fails with a connection or SSL error, see [offline setup](docs/windows-offline.md). Do not disable certificate checks.
 
 We are looking for first-time testers. A short report of what worked or failed is valuable, even without a finished video. There is no requirement to star or fork the project.
 
-## Verified demo
+## Local editor (new in 0.2.0)
+
+- Edit the scenario in Russian or English, choose the scene label language, add or delete messages and set their appearance times.
+- Preview any frame, including the final card, before rendering.
+- Import and export scenario JSON files; play the rendered video in the browser and download it.
+- The editor server listens on localhost only. No account, external API or internet connection is needed after dependencies have been installed. Save both the scenario and video before closing the editor: its render files are temporary.
+- The command-line renderer is still available via `START.cmd` or `render.py`.
+
+The editor HTTP API and full MP4 render/download were tested on Linux; the Windows browser workflow is awaiting a hands-on test.
+
+## Verified demo (0.1.1)
 
 On Windows 11 x64 using Python 3.12.10, the maintainer's laptop completed all three unit tests and the render-and-decode smoke test on 2026-12-31. The 14.8-second demo produced 444 frames at 1080 × 1920, 30 fps, with audio cues verified. The smoke test took 20.5 seconds, excluding installation. A Linux x64 smoke test also passed (35.5 seconds). These are individual runs, not performance guarantees.
 
@@ -28,7 +38,7 @@ On Windows 11 x64 using Python 3.12.10, the maintainer's laptop completed all th
 
 Run CHECK_WINDOWS.cmd from a clean extracted folder. It creates a local virtual environment, installs wheels, runs tests, renders the demo and checks frame count, dimensions, fps, picture change, audio length and cue presence. See CHECK.txt. The Windows workflow runs the same command with --ci to skip player and pause. On Linux run .venv/bin/python check_engine.py after setup.
 
-Render a scripted chat and a summary card as a portrait MP4. A single JSON timeline drives animated messages and synthesized notification sounds. No browser, dedicated GPU, API keys or paid services required. No AI generation, voice-over or live messaging; the built-in layout includes Russian section labels. The demo is fictional.
+Render a scripted chat and a summary card as a portrait MP4. A single JSON timeline drives animated messages and synthesized notification sounds. The command-line renderer does not require a browser. Neither mode requires a dedicated GPU, API keys or paid services. No AI generation, voice-over or live messaging; scene labels can be Russian or English. The demo is fictional.
 
 ## Windows / Быстрый запуск
 
@@ -46,10 +56,11 @@ Use Python 3.12, an installed Arial or DejaVu Sans font family and a supported i
     .venv/bin/python -m pip install -r requirements.txt
     .venv/bin/python render.py demo.json reel.mp4
     .venv/bin/python -m unittest
+    .venv/bin/python editor.py
 
 ## Edit demo.json
 
-- title, accent: two headline lines. channel: conversation label.
+- title, accent: two headline lines. channel: conversation label. language: optional `ru` (default) or `en` for scene labels.
 - messages: chronological array. at = seconds, me = true for a business reply (right), false for a customer (left), t = message. Space starts by ≥0.5 s. Max six wrapped lines per bubble. Old messages scroll away.
 - finish: start of the final card, at least one second after the last message. summary, result: headline lines. details: 1–3 short strings. cta: closing line.
 - duration: total seconds, at least two after finish, up to 90. Output: 1080×1920, 30 fps, H.264 + AAC. Existing target is replaced only after successful encoding.

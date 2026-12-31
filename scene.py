@@ -50,11 +50,12 @@ def bubble(m):
 
 def build(s):
     cards=[(m,bubble(m)) for m in s['messages']]
+    english = s.get('language') == 'en'
     base=Image.new('RGB',(1080,1920),PAPER)
     d=ImageDraw.Draw(base)
     d.ellipse((560,-510,1480,410),fill='#D4E1FF')
     panel(d,82,140,336,68,34,INK)
-    label(d,(114,160),'01  /  ДИАЛОГ',32,280,'white')
+    label(d,(114,160),'01  /  CHAT' if english else '01  /  ДИАЛОГ',32,280,'white')
     panel(d,76,623,900,930,72,'#C8D6EF')
     panel(d,76,600,900,930,72,INK)
     d.ellipse((129,659,159,689),fill=MINT)
@@ -83,7 +84,7 @@ def build(s):
             off=int(1920*(1-ease(dt/.52)))
             panel(d,0,off,1080,2000,64,BLUE)
             panel(d,82,off+160,376,68,34,MINT)
-            label(d,(112,off+180),'02  /  РЕЗУЛЬТАТ',32,320)
+            label(d,(112,off+180),'02  /  RESULT' if english else '02  /  РЕЗУЛЬТАТ',32,320)
             label(d,(80,off+320),s['summary'],94,905,'white')
             label(d,(80,off+450),s['result'],98,905,MINT)
             panel(d,80,off+695,882,552,65,'white')
