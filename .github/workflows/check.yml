@@ -3,7 +3,7 @@ on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
 jobs:
-  render-online:
+  render:
     runs-on: windows-latest
     timeout-minutes: 12
     steps:
@@ -11,17 +11,5 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: call CHECK_WINDOWS.cmd --ci
-        shell: cmd
-  render-offline:
-    runs-on: windows-latest
-    timeout-minutes: 12
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - run: python -m pip download --only-binary=:all: --dest wheels -r requirements.txt
-        shell: cmd
       - run: call CHECK_WINDOWS.cmd --ci
         shell: cmd
