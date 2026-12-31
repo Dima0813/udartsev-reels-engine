@@ -3,20 +3,25 @@ on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
 jobs:
-  render:
+  render-online:
     runs-on: windows-latest
     timeout-minutes: 12
-    strategy:
-      fail-fast: false
-      matrix:
-        setup: [online, offline]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - if: matrix.setup == 'offline'
-        run: python -m pip download --only-binary=:all: --dest wheels -r requirements.txt
+      - run: call CHECK_WINDOWS.cmd --ci
+        shell: cmd
+  render-offline:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip download --only-binary=:all: --dest wheels -r requirements.txt
         shell: cmd
       - run: call CHECK_WINDOWS.cmd --ci
         shell: cmd
