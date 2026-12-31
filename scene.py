@@ -107,7 +107,10 @@ def build_classic(s):
 
 
 def build(s):
-    if s.get("style") == "classic":
+    if s.get("layout") in ("phone", "kinetic", "flow"):
+        from motion import build_motion
+        return build_motion(s)
+    if s.get("layout") == "classic" or s.get("style") == "classic":
         return build_classic(s)
     from visual import build_visual
     return build_visual(s)

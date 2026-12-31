@@ -56,6 +56,18 @@ class TestEditor(unittest.TestCase):
             self.post('/api/preview', {'spec':scenario,'at':9})
         self.assertEqual(raised.exception.code,400)
 
+    def test_motion_layout_selection_reaches_renderer(self):
+        scenario=self.demo();scenario['style']='tech'
+        scenario['layout']='phone'
+        a=self.post('/api/preview',{'spec':scenario,'at':6.3})
+        scenario['layout']='kinetic'
+        b=self.post('/api/preview',{'spec':scenario,'at':6.3})
+        self.assertNotEqual(a,b)
+        scenario['layout']='invalid'
+        with self.assertRaises(HTTPError) as raised:
+            self.post('/api/preview',{'spec':scenario,'at':6.3})
+        self.assertEqual(raised.exception.code,400)
+
     def test_foreign_origin_rejected(self):
         with self.assertRaises(HTTPError) as raised:
             self.post('/api/render', {'spec': self.demo()},'https://example.com')

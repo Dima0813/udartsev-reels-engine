@@ -1,8 +1,8 @@
-# UDARTSEV Reels Engine · 0.3.0
+# UDARTSEV Reels Engine · 0.4.0
 
 Create short vertical videos from scripted chat conversations. The renderer runs locally on a CPU, uses Python, Pillow and FFmpeg, and needs no API keys or subscription.
 
-![Four visual styles, dialog and result card](docs/themes.jpg)
+![Four distinct motion layouts using the same color palette](docs/layouts.jpg)
 
 **[Watch / download the classic sample MP4](https://github.com/Dima0813/udartsev-reels-engine/raw/main/docs/demo.mp4)** · **[Download the source ZIP](https://github.com/Dima0813/udartsev-reels-engine/archive/refs/heads/main.zip)** · **[Report a bug or share your first render](https://github.com/Dima0813/udartsev-reels-engine/issues/new/choose)**
 
@@ -21,16 +21,19 @@ We are looking for first-time testers. A short report of what worked or failed i
 ## Local editor
 
 - Edit the scenario in Russian or English, choose the scene label language, add or delete messages and set their appearance times.
-- Choose a visual style: Tech (bright blue and mint), Neon (dark cyan and purple), Warm Studio (cream and terracotta), or Classic.
+- **Choose a video layout:** Floating Phone (layered, tilted device and animated foreground message cards), Kinetic Type (large lettering, staggered lines), Workflow (connected customer/business/result nodes), Chat (scrolling conversation), or Legacy (original template).
+- Choose the color palette separately: Tech, Neon or Warm Studio. Legacy keeps its original colors. The phone mockup is rendered as 2.5D layers on the CPU; it does not require a 3D engine.
 - Preview any frame, including the final card, before rendering.
-- New styles use cached gradients, soft shadows, styled chat bubbles, typing indicators, smooth scrolling and animated result cards. The same CPU renderer and dependencies are used.
+- Layouts use cached gradients, soft shadows, styled chat bubbles, typing indicators, smooth scrolling and animated result cards. The same CPU renderer and dependencies are used.
 - Import and export scenario JSON files; play the rendered video in the browser and download it.
 - The editor server listens on localhost only. No account, external API or internet connection is needed after dependencies have been installed. Save both the scenario and video before closing the editor: its render files are temporary.
 - The command-line renderer is still available via `START.cmd` or `render.py`.
 
 For version 0.2.0, the editor HTTP API and full MP4 render/download passed on Linux. On 2026-12-31, the maintainer also tested the offline launcher and editor in a browser on a Windows HONOR laptop: the preview opened, an MP4 was rendered and downloaded, and the returned file passed decoding and verification (444 frames, 1080 × 1920, 30 fps, 14.8 seconds, H.264 + AAC, notification cues present).
 
-The 0.3.0 graphics update passed nine automated tests and a full render-and-decode smoke test on Linux. The new Windows build is awaiting a hands-on test.
+The 0.3.0 graphics update passed nine automated tests and a full render-and-decode smoke test on Linux; the maintainer subsequently reported it working on the HONOR laptop.
+
+The 0.4.0 update passed 14 automated tests on Linux, including all new layouts, all palettes, compatibility with existing scripts and the editor HTTP API. The new Windows build is awaiting a hands-on test.
 
 ## Verified demo (0.1.1)
 
@@ -64,7 +67,8 @@ Use Python 3.12, an installed Arial or DejaVu Sans font family and a supported i
 
 ## Edit demo.json
 
-- style: optional `tech` (default), `neon`, `studio`, or `classic` (0.2.0 appearance).
+- layout: optional `chat` (default for existing JSON), `phone`, `kinetic`, `flow`, or `classic`. The built-in demo uses `phone`.
+- style: optional color palette `tech` (default), `neon`, or `studio`. Old `style: classic` JSON is still supported; the legacy layout retains its original colors.
 - title, accent: two headline lines. channel: conversation label. language: optional `ru` (default) or `en` for scene labels.
 - messages: chronological array. at = seconds, me = true for a business reply (right), false for a customer (left), t = message. Space starts by ≥0.5 s. Max six wrapped lines per bubble. Old messages scroll away.
 - finish: start of the final card, at least one second after the last message. summary, result: headline lines. details: 1–3 short strings. cta: closing line.
@@ -76,4 +80,5 @@ Use Python 3.12, an installed Arial or DejaVu Sans font family and a supported i
 [Open an issue](https://github.com/Dima0813/udartsev-reels-engine/issues/new/choose) using the bug report or first-render template. Report the OS, Python version, anonymized JSON and expected vs. actual result. Add a regression test when changing layout or timing. Do not include real customer conversations or credentials.
 
 MIT for the project source. Pillow and imageio-ffmpeg (including its supplied FFmpeg) are installed separately under their own licenses. System fonts and binaries are not bundled.
+
 

@@ -19,6 +19,8 @@ def wrap(text, font, limit):
     return lines + [line]
 
 def check(s):
+    if s.get('layout', 'chat') not in ('chat', 'classic', 'phone', 'kinetic', 'flow'):
+        raise ValueError('Unknown motion layout')
     if s.get('style', 'tech') not in ('tech', 'neon', 'studio', 'classic'):
         raise ValueError('Unknown visual style')
     if s.get('language', 'ru') not in ('ru', 'en'):
