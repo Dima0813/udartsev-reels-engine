@@ -45,7 +45,7 @@ class TestEditor(unittest.TestCase):
             self.assertEqual(image.size,(360,640))
 
     def test_theme_selection_reaches_renderer(self):
-        scenario=self.demo()
+        scenario=self.demo();scenario.pop('scenes',None)
         scenario['style']='tech'
         a=self.post('/api/preview', {'spec':scenario,'at':9})
         scenario['style']='neon'
@@ -57,7 +57,7 @@ class TestEditor(unittest.TestCase):
         self.assertEqual(raised.exception.code,400)
 
     def test_motion_layout_selection_reaches_renderer(self):
-        scenario=self.demo();scenario['style']='tech'
+        scenario=self.demo();scenario.pop('scenes',None);scenario['style']='tech'
         scenario['layout']='phone'
         a=self.post('/api/preview',{'spec':scenario,'at':6.3})
         scenario['layout']='kinetic'
@@ -81,3 +81,18 @@ class TestEditor(unittest.TestCase):
             self.post('/api/render',{'spec': s})
         self.assertEqual(raised.exception.code,400)
         self.assertEqual(self.server.status()['state'],'idle')
+
+    def test_import_photo_and_preview(self):
+        stream=io.BytesIO();Image.new('RGB',(480,640),'#ea5950').save(stream,'PNG')
+        req=Request(self.server.origin+'/api/assets/image',data=stream.getvalue(),headers={'Origin':self.server.origin,'Content-Type':'application/octet-stream','X-Media-Name':'test.png'})
+        with self.opener.open(req,timeout=10) as r:meta=json.load(r)
+        s=self.demo();s['scenes']=[{'at':0,'layout':'media','asset':meta['id'],'style':'tech','transition':'cut'}]
+        a=self.post('/api/preview',{'spec':s,'at':1.5})
+        with Image.open(io.BytesIO(a)) as im:
+            red,g,b=im.getpixel((180,280));self.assertGreater(red,g+80);self.assertGreater(red,b+80)
+        with self.opener.open(self.server.origin+'/api/assets',timeout=5) as r:self.assertIn(meta['id'],[x['id'] for x in json.load(r)['assets']])
+
+    def test_reject_cross_origin_media(self):
+        req=Request(self.server.origin+'/api/assets/image',data=b'hello',headers={'Origin':'https://example.com','Content-Type':'application/octet-stream'})
+        with self.assertRaises(HTTPError) as raised:self.opener.open(req,timeout=5)
+        self.assertEqual(raised.exception.code,403)

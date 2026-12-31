@@ -1,6 +1,13 @@
 {
   "style": "tech",
   "layout": "phone",
+  "scenes": [
+    {"at": 0, "layout": "phone", "style": "tech", "transition": "cut"},
+    {"at": 2.8, "layout": "mesh", "style": "neon", "transition": "slide"},
+    {"at": 5.2, "layout": "character", "style": "tech", "transition": "fade"},
+    {"at": 7.1, "layout": "kinetic", "style": "studio", "transition": "slide"},
+    {"at": 10.4, "layout": "flow", "style": "tech", "transition": "fade"}
+  ],
   "title": "Клиент пишет",
   "accent": "в 23:47",
   "channel": "Запись в автосервис",

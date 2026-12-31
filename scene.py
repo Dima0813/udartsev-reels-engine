@@ -106,11 +106,21 @@ def build_classic(s):
 
 
 
-def build(s):
-    if s.get("layout") in ("phone", "kinetic", "flow"):
+def build_single(s, asset_root=None):
+    if s.get('layout') in ('mesh', 'character', 'media'):
+        from extra_scenes import build_extra
+        return build_extra(s, asset_root)
+    if s.get('layout') in ('phone','kinetic','flow'):
         from motion import build_motion
         return build_motion(s)
-    if s.get("layout") == "classic" or s.get("style") == "classic":
+    if s.get('layout')=='classic' or s.get('style')=='classic':
         return build_classic(s)
     from visual import build_visual
     return build_visual(s)
+
+
+def build(s, asset_root=None):
+    if s.get('scenes'):
+        from timeline import build_timeline
+        return build_timeline(s,asset_root,build_single)
+    return build_single(s,asset_root)

@@ -7,6 +7,7 @@ from visual import THEMES, rgb
 class TestEngine(unittest.TestCase):
     def setUp(self):
         self.s=json.loads(Path(__file__).with_name('demo.json').read_text(encoding='utf8'))
+        self.s.pop('scenes',None)
         self.s['layout']='chat'
 
     def test_bad_timing(self):
@@ -83,3 +84,27 @@ class TestEngine(unittest.TestCase):
         self.s['layout']='unknown'
         with self.assertRaises(ValueError):
             check(self.s)
+
+    def test_timeline_matches_selected_scene(self):
+        self.s['scenes']=[{'at':0,'layout':'phone','style':'tech','transition':'cut'}, {'at':5,'layout':'mesh','style':'neon','transition':'slide'}, {'at':8,'layout':'character','style':'studio','transition':'fade'}]
+        check(self.s);f=build(self.s)
+        for t,i in [(2,0),(6,1),(9,2)]:
+            spec={**self.s,**self.s['scenes'][i],'scene_start':self.s['scenes'][i]['at']};spec.pop('scenes')
+            self.assertEqual(f(t).tobytes(),build(spec)(t).tobytes())
+        self.assertNotEqual(f(4.99).tobytes(),f(5.2).tobytes())
+
+    def test_invalid_scene_timing(self):
+        self.s['scenes']=[{'at':1,'layout':'phone'}]
+        with self.assertRaises(ValueError):check(self.s)
+        self.s['scenes']=[{'at':0,'layout':'phone'},{'at':.2,'layout':'flow'}]
+        with self.assertRaises(ValueError):check(self.s)
+
+    def test_voice_retime_preserves_scene_events(self):
+        from voice import retime
+        self.s['scenes']=[{'at':0,'layout':'phone'},{'at':self.s['messages'][1]['at'],'layout':'mesh'},{'at':self.s['finish'],'layout':'flow'}]
+        clips=[{'id':f'{i:032x}','duration':1.9+i*.2} for i in range(len(self.s['messages'])+1)]
+        result=retime(self.s,clips);check(result)
+        self.assertEqual(result['scenes'][1]['at'],result['messages'][1]['at'])
+        self.assertEqual(result['scenes'][-1]['at'],result['finish'])
+        for i in range(len(clips)-1):self.assertGreaterEqual(result['voice'][i+1]['at']-result['voice'][i]['at']+.00001,clips[i]['duration'])
+        self.assertGreaterEqual(result['duration']-result['finish'],clips[-1]['duration'])

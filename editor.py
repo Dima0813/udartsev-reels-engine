@@ -7,6 +7,10 @@ import tempfile
 import threading
 import time
 import webbrowser
+import shutil
+from urllib.parse import unquote
+from assets import import_asset, list_assets, MAX_UPLOAD
+from voice import windows_voice
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from layout import check
@@ -19,8 +23,9 @@ LIMIT = 64 * 1024
 class EditorServer(ThreadingHTTPServer):
     daemon_threads = True
 
-    def __init__(self, port, work):
+    def __init__(self, port, work, assets=None):
         self.work = Path(work)
+        self.assets = Path(assets) if assets is not None else self.work/'assets'
         self.lock = threading.Lock()
         self.job = {'state': 'idle'}
         super().__init__(('127.0.0.1', port), Handler)
@@ -35,7 +40,7 @@ class EditorServer(ThreadingHTTPServer):
             try:
                 source = self.work / 'scenario.json'
                 source.write_text(json.dumps(spec, ensure_ascii=False), encoding='utf-8')
-                render(source, self.work / 'reel.mp4')
+                render(source, self.work / 'reel.mp4', self.assets)
                 with self.lock:
                     self.job = {'state': 'ready', 'bytes': (self.work / 'reel.mp4').stat().st_size}
             except Exception as exc:
@@ -91,6 +96,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send_data(200, (ROOT/'editor'/name).read_bytes(), mime)
         elif self.path == '/api/demo':
             self.send_data(200, (ROOT/'demo.json').read_bytes(), 'application/json; charset=utf-8')
+        elif self.path == '/api/assets':
+            self.reply({'assets':list_assets(self.server.assets)})
         elif self.path == '/api/status':
             self.reply(self.server.status())
         elif self.path == '/api/video':
@@ -106,12 +113,29 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         if not self.allowed():
             return
-        if self.headers.get('Origin') != self.server.origin or self.headers.get_content_type() != 'application/json':
-            self.reply({'error':'Only the local editor can send requests.'}, 403)
+        if self.headers.get('Origin') != self.server.origin:
+            self.reply({'error':'Only the local editor can send requests.'}, 403);return
+        if self.path in ('/api/assets/image','/api/assets/video','/api/assets/audio'):
+            if self.headers.get_content_type()!='application/octet-stream':self.reply({'error':'Invalid media upload'},400);return
+            try:
+                length=int(self.headers.get('Content-Length','0'))
+                if not 0<length<=MAX_UPLOAD:self.reply({'error':'Media must be smaller than 80 MB'},413);return
+                kind=self.path.rsplit('/',1)[1];name=unquote(self.headers.get('X-Media-Name','Imported media'))[:160]
+                with tempfile.TemporaryDirectory() as tmp:
+                    p=Path(tmp)/'input';remaining=length
+                    with p.open('wb') as out:
+                        while remaining:
+                            chunk=self.rfile.read(min(remaining,1024*1024))
+                            if not chunk:raise ValueError('Incomplete upload')
+                            out.write(chunk);remaining-=len(chunk)
+                    meta=import_asset(self.server.assets,p,kind,name)
+                self.reply(meta,201)
+            except (ValueError,OSError) as exc:self.reply({'error':str(exc)},400)
             return
-        if self.path not in ('/api/preview','/api/render'):
-            self.reply({'error':'Not found.'}, 404)
-            return
+        if self.headers.get_content_type() != 'application/json':
+            self.reply({'error':'Only JSON requests are accepted.'}, 403);return
+        if self.path not in ('/api/preview','/api/render','/api/voice'):
+            self.reply({'error':'Not found.'}, 404);return
         try:
             length = int(self.headers.get('Content-Length', '0'))
             if not 0 < length <= LIMIT:
@@ -120,18 +144,20 @@ class Handler(BaseHTTPRequestHandler):
             data = json.loads(self.rfile.read(length))
             spec = data['spec']
             check(spec)
+            if self.path == '/api/voice':
+                self.reply(windows_voice(spec,self.server.assets));return
             if self.path == '/api/preview':
                 at = data.get('at', 0)
                 if type(at) not in (int,float) or not math.isfinite(at) or not 0 <= at <= spec['duration']:
                     raise ValueError('Preview time is outside the clip.')
-                im = build(spec)(min(at, spec['duration'] - 1/30))
+                im = build(spec,self.server.assets)(min(at, spec['duration'] - 1/30))
                 im.thumbnail((360,640))
                 out = io.BytesIO()
                 im.save(out,format='PNG')
                 self.send_data(200,out.getvalue(),'image/png')
             else:
                 # Check text fit on the finished frame before starting encoding.
-                build(spec)(spec['duration'] - 1/30)
+                build(spec,self.server.assets)(spec['duration'] - 1/30)
                 self.server.start_render(spec)
                 self.reply({'state':'rendering'},202)
         except RuntimeError as exc:
@@ -145,7 +171,7 @@ def main():
     parser.add_argument('--no-browser', action='store_true')
     ns = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix='reels-editor-') as tmp:
-        with EditorServer(ns.port, tmp) as server:
+        with EditorServer(ns.port, tmp, ROOT/'assets') as server:
             print(f'Editor: {server.origin}', flush=True)
             print('Keep this window open. Ctrl+C to stop.', flush=True)
             if not ns.no_browser:
