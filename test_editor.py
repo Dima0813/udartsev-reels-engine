@@ -44,6 +44,18 @@ class TestEditor(unittest.TestCase):
         with Image.open(io.BytesIO(a)) as image:
             self.assertEqual(image.size,(360,640))
 
+    def test_theme_selection_reaches_renderer(self):
+        scenario=self.demo()
+        scenario['style']='tech'
+        a=self.post('/api/preview', {'spec':scenario,'at':9})
+        scenario['style']='neon'
+        b=self.post('/api/preview', {'spec':scenario,'at':9})
+        self.assertNotEqual(a,b)
+        scenario['style']='invalid'
+        with self.assertRaises(HTTPError) as raised:
+            self.post('/api/preview', {'spec':scenario,'at':9})
+        self.assertEqual(raised.exception.code,400)
+
     def test_foreign_origin_rejected(self):
         with self.assertRaises(HTTPError) as raised:
             self.post('/api/render', {'spec': self.demo()},'https://example.com')

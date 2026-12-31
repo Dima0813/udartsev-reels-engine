@@ -48,7 +48,7 @@ def bubble(m):
         d.text((34,30+i*60),line,font=f,anchor='lt',fill='white' if m['me'] else INK)
     return im
 
-def build(s):
+def build_classic(s):
     cards=[(m,bubble(m)) for m in s['messages']]
     english = s.get('language') == 'en'
     base=Image.new('RGB',(1080,1920),PAPER)
@@ -104,3 +104,10 @@ def build(s):
         return im
     return frame
 
+
+
+def build(s):
+    if s.get("style") == "classic":
+        return build_classic(s)
+    from visual import build_visual
+    return build_visual(s)
